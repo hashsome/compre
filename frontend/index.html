@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Scan Attendance System - Production</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Face Scan Attendance System</h1>
+            <p>Production-ready employee attendance tracking with CompreFace AI</p>
+            <div class="live-datetime" id="liveDateTime">
+                Loading...
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    
+                    <!-- Scanning Overlay -->
+                    <div class="scanning-overlay" id="scanningOverlay">
+                        <div class="scan-line"></div>
+                        <div class="scan-corners">
+                            <div class="corner corner-tl"></div>
+                            <div class="corner corner-tr"></div>
+                            <div class="corner corner-bl"></div>
+                            <div class="corner corner-br"></div>
+                        </div>
+                        <div class="scan-status">SCANNING FOR FACES...</div>
+                    </div>
+
+                    <!-- Face Detection Overlay -->
+                    <div class="detection-overlay" id="detectionOverlay">
+                        <div class="detection-info">
+                            <h3>🎯 Face Detected!</h3>
+                            <div class="similarity-display">
+                                <span>Similarity: <span id="similarityPercentage">0%</span></span>
+                                <div class="similarity-bar">
+                                    <div class="similarity-fill" id="similarityFill"></div>
+                                </div>
+                            </div>
+                            <div class="detection-status" id="detectionStatus">Processing...</div>
+                        </div>
+                        
+                        <!-- Attendance Actions -->
+                        <div class="attendance-actions" id="attendanceActions" style="display: none;">
+                            <button class="btn btn-checkin" id="checkInBtn">
+                                <span class="btn-icon">✅</span>
+                                <span class="btn-text">CHECK IN</span>
+                            </button>
+                            <button class="btn btn-checkout" id="checkOutBtn">
+                                <span class="btn-icon">🚪</span>
+                                <span class="btn-text">CHECK OUT</span>
+                            </button>
+                        </div>
+                        
+                        <div class="countdown-timer" id="countdownTimer" style="display: none;">
+                            Resuming scan in <span id="countdown">5</span>s...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="camera-controls">
+                    <select id="cameraSelect" class="camera-dropdown">
+                        <option value="">Select Camera...</option>
+                    </select>
+                    <button class="btn btn-primary" id="startCameraBtn">
+                        <span class="btn-icon">📹</span>
+                        <span class="btn-text">Start Camera</span>
+                    </button>
+                    <button class="btn btn-secondary" id="refreshCamerasBtn">
+                        <span class="btn-icon">🔄</span>
+                        <span class="btn-text">Refresh</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Panel -->
+            <div class="status-panel">
+                <!-- System Status -->
+                <div class="status-card">
+                    <h3>📊 System Status</h3>
+                    <div class="status-item">
+                        <span class="status-label">Camera Status:</span>
+                        <span class="status-value" id="cameraStatus">
+                            <span class="status-indicator" id="cameraIndicator"></span>
+                            <span id="cameraStatusText">Not Started</span>
+                        </span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Detection Status:</span>
+                        <span class="status-value" id="detectionStatusValue">
+                            <span class="status-indicator" id="detectionIndicator"></span>
+                            <span id="detectionStatusText">Inactive</span>
+                        </span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Detection:</span>
+                        <span class="status-value" id="lastDetectionTime">Never</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Similarity Threshold:</span>
+                        <span class="status-value">99%</span>
+                    </div>
+                </div>
+
+                <!-- Configuration Panel -->
+                <div class="status-card">
+                    <h3>⚙️ Configuration</h3>
+                    <div class="config-item">
+                        <label for="apiUrl">CompreFace API URL:</label>
+                        <input type="text" id="apiUrl" value="http://localhost:8000" readonly>
+                    </div>
+                    <div class="config-item">
+                        <label for="apiKey">API Key:</label>
+                        <input type="password" id="apiKey" placeholder="Enter CompreFace API key">
+                        <button class="btn btn-small" id="testApiBtn">Test API</button>
+                    </div>
+                    <div class="config-item">
+                        <label for="employeeId">Employee ID (Optional):</label>
+                        <input type="text" id="employeeId" placeholder="Enter Employee ID">
+                    </div>
+                    <div class="config-item">
+                        <label for="employeeName">Employee Name (Optional):</label>
+                        <input type="text" id="employeeName" placeholder="Enter Employee Name">
+                    </div>
+                </div>
+
+                <!-- Activity Logs -->
+                <div class="status-card">
+                    <h3>📋 Activity Logs</h3>
+                    <div class="logs-container">
+                        <div class="logs" id="activityLogs">
+                            <div class="log-entry info">System initialized and ready</div>
+                        </div>
+                        <button class="btn btn-small" id="clearLogsBtn">Clear Logs</button>
+                    </div>
+                </div>
+
+                <!-- Today's Stats -->
+                <div class="status-card">
+                    <h3>📈 Today's Statistics</h3>
+                    <div class="stats-grid" id="todayStats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="todayCheckIns">0</div>
+                            <div class="stat-label">Check-ins</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="todayCheckOuts">0</div>
+                            <div class="stat-label">Check-outs</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalAttendance">0</div>
+                            <div class="stat-label">Total Records</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="uniqueEmployees">0</div>
+                            <div class="stat-label">Unique Employees</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-small" id="refreshStatsBtn">Refresh Stats</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+        <div class="spinner"></div>
+        <div class="loading-text">Processing...</div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div class="message-container" id="messageContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/faceDetection.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
